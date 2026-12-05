@@ -2,6 +2,8 @@
 
 # InlineExplain
 
+[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/inlineexplain)
+
 ### Understand an English word in context, in any app.
 
 Point at a word and press <kbd>⌥</kbd> <kbd>S</kbd>. InlineExplain reads **the word and nearby sentences from your screen**, then explains what it means in that context, beside the original text.
@@ -64,3 +66,7 @@ The app does not save or log screenshots, reading text, or explanations. This pr
 [Development](docs/development.md) · [Architecture](docs/architecture.md) · [Packaging and releases](docs/releasing.md) · [Third-party notices](NOTICE)
 
 InlineExplain is a separate macOS reading companion. [Peekturn](https://github.com/Wake-C/peekturn) is an English reading app for Android; some prompts and code follow its design, as listed in the third-party notices.
+
+## License
+
+Except for third-party material identified separately in [NOTICE](NOTICE), InlineExplain is licensed under the [Apache License 2.0](LICENSE). Third-party material retains its own license, including MIT and BSD terms.

@@ -1,3 +1,6 @@
+// Adapted from Peekturn, speech/WordAudioProvider.kt, Apache-2.0.
+// Adapted to Go HTTP requests and the macOS speech fallback.
+// See NOTICE for provenance and the retained license.
 // Package speech fetches pronunciation audio for a single English word.
 package speech
 

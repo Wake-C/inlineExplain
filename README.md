@@ -2,6 +2,8 @@
 
 # InlineExplain
 
+[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/inlineexplain)
+
 ### 在任何应用里，连同上下文一起读懂英文单词。
 
 鼠标指向一个单词，按 <kbd>⌥</kbd> <kbd>S</kbd>。InlineExplain 从屏幕上识别**这个词和附近的句子**，在原文旁解释它在当前语境中的意思。
@@ -64,3 +66,7 @@
 [开发指南](docs/development.md) · [架构](docs/architecture.md) · [打包与发布](docs/releasing.md) · [第三方声明](NOTICE)
 
 InlineExplain 是独立的 macOS 阅读工具。[Peekturn](https://github.com/Wake-C/peekturn) 是面向 Android 的英文阅读应用，部分 Prompt 和代码沿用其设计，来源见第三方声明。
+
+## 许可证
+
+除 [NOTICE](NOTICE) 中另有说明的第三方材料外，InlineExplain 采用 [Apache License 2.0](LICENSE)。第三方材料保留各自的许可证，包括 MIT 和 BSD 条款。

@@ -1,3 +1,6 @@
+// Adapted from Peekturn, model/Models.kt and learning/ExplanationClient.kt, Apache-2.0.
+// Adapted for visible OCR context and desktop sentence boundaries.
+// See NOTICE for provenance and the retained license.
 package explain
 
 import (

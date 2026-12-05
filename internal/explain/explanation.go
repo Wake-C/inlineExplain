@@ -1,3 +1,6 @@
+// Adapted from Peekturn, learning/ExplanationClient.kt, Apache-2.0.
+// Adapted for desktop answer decoding and editable language prompts.
+// See NOTICE for provenance and the retained license.
 package explain
 
 import (
