@@ -1,32 +1,32 @@
-<img src="assets/icon.png" width="64" height="64" alt="InlineExplain app icon">
+<img src="assets/icon.png" width="64" height="64" alt="Peekturn Desktop warm yellow 3D peeking-cat app icon">
 
-# InlineExplain
-
-[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/inlineexplain)
+# Peekturn Desktop (Peekturn for macOS)
 
 ### Understand an English word in context, in any app.
 
-Point at a word and press <kbd>⌥</kbd> <kbd>S</kbd>. InlineExplain reads **the word and nearby sentences from your screen**, then explains what it means in that context, beside the original text.
+Point at a word and press <kbd>⌥</kbd> <kbd>S</kbd>. Peekturn Desktop reads **the word and nearby sentences from your screen**, then explains what it means in that context beside the original text.
+
+Peekturn Desktop is the native macOS app in the Peekturn family, alongside [Peekturn for Android](https://github.com/Wake-C/peekturn) and the Peekturn for YouTube Chrome extension.
 
 **[Download for macOS ↗](https://github.com/Wake-C/inlineExplain/releases/latest)** · [简体中文](README.md) · [Get started](#get-started) · [Privacy](#what-leaves-your-mac)
 
 <sub>macOS 15+ · Apple Silicon · Bring your own model API key</sub>
 
-![Point at bank in a reading app. InlineExplain captures the nearby words of the river and explains bank as the land beside a river.](docs/assets/popup-preview-en.png)
+![Point at bank in a reading app. Peekturn Desktop captures the nearby words of the river and explains bank as the land beside a river.](docs/assets/popup-preview-en.png)
 
 <sub>Illustrative scene with the real card renderer and a sample explanation. Green marks explain capture scope; they are not app overlays. [Interactive preview source](docs/popup-preview.html)</sub>
 
 ## Stay where you are reading
 
-Look up words in web pages, PDFs, documents, or visible video subtitles. InlineExplain uses screen capture and local OCR, so it needs no browser extension, text selection, or copy and paste. Recognition depends on the text being visible, clear, and available for capture.
+Look up words in web pages, PDFs, documents, or visible video subtitles. Peekturn Desktop uses screen capture and local Apple Vision OCR, so it needs no browser extension, text selection, or copy and paste. Recognition depends on the text being visible, clear, and available for capture.
 
-| Your action | What InlineExplain does |
+| Your action | What Peekturn Desktop does |
 | --- | --- |
 | Point at an English word and press **Option+S** | Recognizes the word under your pointer and the visible text around it |
 | Read the explanation beside the source | Uses the nearby sentence to explain the meaning, with IPA, examples, and related words |
 | Press **Escape** or click outside | Dismisses the card so you can keep reading |
 
-The floating card is designed to preserve the source app's focus and full-screen Space. It reads visible context, not the whole document or sentences off screen.
+The popover renders as a single-pass, zero-scroll editorial card with Crystal Liquid Glass light and Focus Dark themes, paired with MIT-licensed Phosphor Icons. It preserves the source app's focus and full-screen Space, and reads only visible text on screen, not the whole document or sentences off screen.
 
 ## Hear the word, too
 
@@ -37,36 +37,42 @@ The floating card is designed to preserve the source app's focus and full-screen
 
 ## Get started
 
-1. **Install.** [Download the DMG](https://github.com/Wake-C/inlineExplain/releases/latest), drag InlineExplain to **Applications**, and open it from there.
-2. **Connect a model.** Open **Settings** from the menu-bar book icon. Add your provider URL, model, and API key. The defaults are `https://api.deepseek.com` and `deepseek-chat`; other Chat Completions-compatible services also work. Your model provider may charge for requests.
-3. **Allow capture.** Grant **Screen Recording** access. Quit and reopen the app if macOS asks.
-4. **Read.** Point at an English word and press **Option+S**. If that shortcut conflicts with another app, choose **Option+Shift+S** in Settings.
+1. [Download the DMG](https://github.com/Wake-C/inlineExplain/releases/latest), drag the app to **Applications**, and open it from there.
+2. Open **Settings** from the menu-bar icon. Add your provider URL, model, and API key. The defaults are `https://api.deepseek.com` and `deepseek-chat`; other Chat Completions-compatible HTTPS services and local `localhost` HTTP endpoints also work. Your model provider may charge for requests.
+3. Grant **Screen Recording** access. Quit and reopen the app if macOS asks.
+4. Point at an English word and press **Option+S**. If that shortcut conflicts with another app, choose **Option+Shift+S** in Settings.
 
 > **Opening the app for the first time**
 >
-> Releases use a self-signed certificate and are not notarized by Apple. If macOS blocks the app, use **System Settings → Privacy & Security → Open Anyway** only if you trust the project and download.
+> Releases use a self-signed certificate and are not notarized by Apple. If macOS blocks the app, use **System Settings → Privacy & Security → Open Anyway** only if you trust this project and your download.
 >
-> Updating from an ad-hoc build, version 0.1.6 or earlier, may require granting Screen Recording again. New releases use a fixed signing identity, but permission retention across updates still needs installed-app verification. Updates keep your saved model-provider settings.
+> Updating from an ad-hoc build, version 0.1.6 or earlier, may require granting Screen Recording again. New releases use a fixed signing identity, though permission retention across updates still needs installed-app verification. Updates keep your saved model-provider settings.
 
 ## What leaves your Mac?
 
 | Content | Where it goes |
 | --- | --- |
-| Screenshots | Captured only on the shortcut, processed by local OCR, and kept in memory |
+| Screenshots | Captured only on the shortcut, processed by local Apple Vision OCR, and kept in memory |
 | The word and a short surrounding context | Sent to your configured model provider for the explanation |
-| Word pronunciation | Manual playback or automatic pronunciation sends the word to Youdao's unofficial, key-free endpoint |
-| API keys | Stored only in macOS Keychain, not in the settings file |
+| Word pronunciation | Manual playback or automatic pronunciation sends only the single English word to Youdao's unofficial, key-free endpoint |
+| API keys | Stored only in macOS Keychain, isolated per provider origin, and never written to the settings file |
 
 The app does not save or log screenshots, reading text, or explanations. This project does not control the availability of Youdao's endpoint.
 
 **Limits:** protected video, tiny text, and complex layouts may prevent recognition. Model explanations can be wrong. This version looks up individual words; it has no phrase selection, reading history, flashcards, or auto-update.
 
-## Development and origins
+## Development
 
-[Development](docs/development.md) · [Architecture](docs/architecture.md) · [Packaging and releases](docs/releasing.md) · [Third-party notices](NOTICE)
+[Development](docs/development.md) · [Architecture](docs/architecture.md) · [Packaging and releases](docs/releasing.md)
 
-InlineExplain is a separate macOS reading companion. [Peekturn](https://github.com/Wake-C/peekturn) is an English reading app for Android; some prompts and code follow its design, as listed in the third-party notices.
+On macOS 15+ (Apple Silicon) with Xcode Command Line Tools, Python 3, and the Go version declared in `go.mod`, run from the repository root:
+
+```sh
+./scripts/build.sh    # Build and sign the local .app
+./scripts/test.sh     # Run frontend, Go, Swift, and Apple Vision OCR checks
+./scripts/package.sh  # Build the release DMG and checksums
+```
 
 ## License
 
-Except for third-party material identified separately in [NOTICE](NOTICE), InlineExplain is licensed under the [Apache License 2.0](LICENSE). Third-party material retains its own license, including MIT and BSD terms.
+Except for bundled open-source dependencies listed in [NOTICE](NOTICE) (including MIT-licensed Phosphor Icons and other libraries), Peekturn Desktop is licensed under the [Apache License 2.0](LICENSE). Third-party libraries retain their own licenses.
