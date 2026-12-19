@@ -7,7 +7,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"inlineexplain.local/desktop/internal/speech"
+	"peekturn.local/desktop/internal/speech"
 )
 
 // Word audio is American English by default. The card shows both IPA forms;
@@ -98,7 +98,7 @@ func (d *Desktop) SpeakWord(term string) error {
 		return nil
 	}
 	id := d.beginSpeech()
-	audio, err := (speech.Youdao{UserAgent: "InlineExplain/" + appVersion + " (macOS)"}).Lookup(context.Background(), word, wordAudioAccent)
+	audio, err := (speech.Youdao{UserAgent: "Peekturn/" + appVersion + " (macOS)"}).Lookup(context.Background(), word, wordAudioAccent)
 	if err == nil {
 		if path, writeErr := writeWordAudio(audio); writeErr == nil {
 			started, startErr := d.startSpeech(id, exec.Command("/usr/bin/afplay", path), path)
@@ -114,7 +114,7 @@ func (d *Desktop) SpeakWord(term string) error {
 }
 
 func writeWordAudio(audio []byte) (string, error) {
-	file, err := os.CreateTemp("", "inlineexplain-word-*.mp3")
+	file, err := os.CreateTemp("", "peekturn-word-*.mp3")
 	if err != nil {
 		return "", err
 	}

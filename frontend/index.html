@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-theme="system">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'">
-  <title>InlineExplain</title>
+  <title>Peekturn</title>
   <link rel="stylesheet" href="style.css">
+  <script src="icons.js" defer></script>
   <script src="i18n.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -13,48 +14,207 @@
   <section id="card" class="card" data-i18n-aria="card" aria-label="单词解释">
     <main class="card-scroll">
       <div id="content-body">
-        <div class="word-row"><h1 id="term">InlineExplain</h1><button id="speak" data-i18n-aria="pronounce" class="icon-button" data-icon="speaker" aria-label="朗读单词" title="朗读单词" disabled></button><button id="copy" data-i18n-aria="copy" class="icon-button" data-icon="copy" aria-label="复制解释" title="复制解释"></button></div>
-        <p id="pronunciation" class="pronunciation"></p>
+        <header class="card-header">
+          <div class="word-row">
+            <div class="headword-group">
+              <h1 id="term">Peekturn</h1>
+              <button id="speak" data-i18n-aria="pronounce" class="speak-circle" data-icon="speaker" aria-label="朗读单词" title="朗读单词" disabled></button>
+            </div>
+            <div class="header-actions">
+              <span class="mode-pill" aria-hidden="true"><span class="mode-pill-icon" data-icon="sparkleFill"></span><span>AI</span></span>
+              <button id="copy" data-i18n-aria="copy" class="icon-button" data-icon="copy" aria-label="复制解释" title="复制解释"></button>
+              <button id="pin" data-i18n-aria="pin" class="icon-button" data-icon="pin" aria-label="保持窗口打开" title="保持窗口打开" aria-pressed="false"></button>
+              <button id="close" data-i18n-aria="close" class="icon-button" data-icon="close" aria-label="关闭" title="关闭"></button>
+            </div>
+          </div>
+          <p id="pronunciation" class="pronunciation"></p>
+        </header>
+
         <p id="meaning" class="meaning"></p>
-        <p data-i18n="initialHint" id="loading" class="loading" role="status">Point at a word and press Option+S.</p>
-        <section id="context-section" class="context-block" hidden>
-          <h2 data-i18n="context" id="context-label">IN THIS SENTENCE</h2>
-          <p id="context"></p>
-          <details id="source-details"><summary data-i18n="source" id="source-label">Original sentence</summary><p id="source" class="source"></p></details>
+        <p data-i18n="initialHint" id="loading" class="loading" role="status">将鼠标放在单词上，按 Option+S。</p>
+
+        <section id="context-section" class="context-strip" hidden>
+          <p class="context-text"><span data-i18n="context" id="context-label" class="context-badge">语境</span> <span id="context"></span></p>
         </section>
-        <section id="examples-section" class="examples" hidden><h2 data-i18n="examples" id="examples-label">EXAMPLES</h2><div id="examples"></div></section>
+
+        <section id="examples-section" class="examples" hidden>
+          <div id="examples"></div>
+        </section>
+
         <div id="relations" class="relations" hidden></div>
-        <section id="error-section" class="error-section" hidden aria-live="polite"><p id="error"></p><div class="error-actions"><button data-i18n="retry" id="retry" class="text-button">Try again</button><button data-i18n="settings" id="error-settings" class="text-button">Settings</button></div></section>
+
+        <details id="source-details" class="source-disclosure" hidden>
+          <summary><span data-i18n="source" id="source-label">查看原句</span><span class="disclosure-caret" data-icon="caretDown"></span></summary>
+          <p id="source" class="source"></p>
+        </details>
+
+        <section id="error-section" class="error-section" hidden aria-live="polite">
+          <div class="error-line">
+            <span class="error-icon" data-icon="warning"></span>
+            <p id="error"></p>
+          </div>
+          <div class="error-actions">
+            <button data-i18n="retry" id="retry" class="pill-action"></button>
+            <button data-i18n="settings" id="error-settings" class="pill-action subtle"></button>
+          </div>
+        </section>
       </div>
     </main>
   </section>
+
   <main id="settings-page" class="settings-page" hidden>
-    <header class="settings-header"><p class="eyebrow">INLINEEXPLAIN</p><h1 data-i18n="settingsTitle">读懂一句，继续阅读。</h1><p data-i18n="settingsIntro">将鼠标放在单词上，按 ⌥ S，就地理解它的意思。</p></header>
-    <form id="settings-form">
-      <section class="settings-section">
-        <h2 data-i18n="service">解释服务</h2>
-        <p class="section-note" data-i18n="serviceNote">填写兼容 Chat Completions 的服务地址。API Key 保存在 macOS 钥匙串中。</p>
-        <label><span data-i18n="provider">服务地址</span><input id="endpoint-input" name="endpoint" type="url" required spellcheck="false" placeholder="https://api.deepseek.com"></label>
-        <div class="field-row"><label><span data-i18n="model">模型</span><input id="model-input" name="model" required spellcheck="false" placeholder="deepseek-chat"></label><label class="temperature-field"><span data-i18n="temperature">温度</span><input id="temperature-input" name="temperature" type="number" min="0" max="2" step="0.1" required></label></div>
-        <label><span data-i18n="key">API Key</span><input id="key-input" name="apiKey" type="password" autocomplete="off" spellcheck="false" data-i18n-placeholder="keyAdd" placeholder="填写 API Key"></label>
-        <p data-i18n="keyMissingNote" id="key-note" class="field-note">Keys are never saved in the settings file.</p>
-      </section>
-      <section class="settings-section">
-        <h2 data-i18n="preferences">语言与解释</h2>
-        <div class="field-row"><label><span data-i18n="language">语言</span><select id="language-input"><option value="en">English</option><option value="zh">简体中文</option></select></label><label><span data-i18n="shortcut">取词快捷键</span><select id="shortcut-input"><option value="Alt+S">Option + S</option><option value="Alt+Shift+S">Option + Shift + S</option></select></label></div>
-        <label class="toggle-field"><input id="auto-pronounce-input" name="autoPronounce" type="checkbox"><span><span data-i18n="autoPronounce">自动朗读单词</span><small data-i18n="autoPronounceNote">取词卡片出现时自动朗读单词。</small></span></label>
-        <div class="prompt-heading"><label for="prompt-input" data-i18n="prompt">解释指令（Prompt）</label><button data-i18n="reset" id="reset-prompt" type="button" class="text-button">Reset default</button></div>
-        <textarea id="prompt-input" rows="10" spellcheck="false"></textarea>
-        <p class="field-note" data-i18n="promptNote">中英文分别保存自己的解释指令，切换语言时会使用对应版本。</p>
-      </section>
-      <section class="settings-section permission-section">
-        <div><h2 data-i18n="screenTitle">读取鼠标下的文字</h2><p data-i18n="screenChecking" id="permission-note" class="section-note">Checking Screen Recording access…</p></div>
-        <button data-i18n="screenAllow" id="permission-button" type="button" class="secondary-button">Allow Screen Recording</button>
-        <p class="field-note" data-i18n="privacy">仅在按下快捷键时截图，并在本机识别。</p>
-      </section>
-      <div class="save-row"><p id="save-status" role="status"></p><button data-i18n="save" type="submit" class="primary-button">保存设置</button></div>
-    </form>
-    <footer class="settings-footer">InlineExplain <span id="app-version"></span></footer>
+    <div class="settings-shell">
+      <header class="settings-topbar">
+        <div class="brand-lockup">
+          <img class="brand-icon" src="brand-icon.png" width="38" height="38" alt="Peekturn">
+          <div class="brand-titles">
+            <div class="brand-name-row">
+              <h1>Peekturn</h1>
+              <span class="edition-tag" data-i18n="edition">桌面版</span>
+            </div>
+            <p class="brand-sub" data-i18n="settingsIntro">将鼠标放在单词上，按 ⌥ S，就地理解它的意思。</p>
+          </div>
+        </div>
+        <div id="provider-status-pill" class="status-pill">
+          <span class="status-pill-icon" data-icon="sparkleFill"></span>
+          <span id="provider-status-text">DeepSeek</span>
+        </div>
+      </header>
+
+      <form id="settings-form">
+        <section class="glass-card">
+          <div class="card-section-head">
+            <span class="section-badge" data-icon="sparkle"></span>
+            <div class="section-head-copy">
+              <h2 data-i18n="service">解释服务</h2>
+            </div>
+          </div>
+
+          <div id="provider-presets" class="segmented-bar" role="radiogroup" aria-label="AI Provider">
+            <button type="button" class="segment-btn" data-preset="deepseek">DeepSeek</button>
+            <button type="button" class="segment-btn" data-preset="openai">OpenAI</button>
+            <button type="button" class="segment-btn" data-preset="openrouter">OpenRouter</button>
+            <button type="button" class="segment-btn" data-preset="custom" data-i18n="presetCustom">自定义</button>
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span data-i18n="model">模型</span>
+              <input id="model-input" name="model" required spellcheck="false" placeholder="deepseek-chat">
+            </label>
+            <label>
+              <span data-i18n="key">API Key</span>
+              <input id="key-input" name="apiKey" type="password" autocomplete="off" spellcheck="false" data-i18n-placeholder="keyAdd" placeholder="填写 API Key">
+            </label>
+          </div>
+          <p data-i18n="keyMissingNote" id="key-note" class="field-note">此服务尚未保存 Key。Key 仅保存在 macOS 钥匙串中。</p>
+
+          <details id="advanced-details" class="advanced-disclosure">
+            <summary>
+              <span class="disclosure-left">
+                <span class="disclosure-icon" data-icon="sliders"></span>
+                <span data-i18n="advancedToggle">服务地址、温度与指令</span>
+              </span>
+              <span class="disclosure-caret" data-icon="caretDown"></span>
+            </summary>
+            <div class="disclosure-body">
+              <div class="field-row">
+                <label>
+                  <span data-i18n="provider">服务地址</span>
+                  <input id="endpoint-input" name="endpoint" type="url" required spellcheck="false" placeholder="https://api.deepseek.com">
+                </label>
+                <label class="temperature-field">
+                  <span data-i18n="temperature">温度</span>
+                  <input id="temperature-input" name="temperature" type="number" min="0" max="2" step="0.1" required>
+                </label>
+              </div>
+              <p class="field-note" data-i18n="serviceNote">填写兼容 Chat Completions 的服务地址。API Key 保存在 macOS 钥匙串中。</p>
+
+              <div class="prompt-heading">
+                <label for="prompt-input" data-i18n="prompt">解释指令（Prompt）</label>
+                <button data-i18n="reset" id="reset-prompt" type="button" class="text-button">恢复默认</button>
+              </div>
+              <textarea id="prompt-input" rows="8" spellcheck="false"></textarea>
+              <p class="field-note" data-i18n="promptNote">中英文分别保存自己的指令，切换语言时会使用对应版本。</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="glass-card">
+          <div class="card-section-head">
+            <span class="section-badge" data-icon="bookOpen"></span>
+            <div class="section-head-copy">
+              <h2 data-i18n="preferences">阅读与外观</h2>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <span class="field-label" data-i18n="appearance">外观主题</span>
+            <div id="theme-segmented" class="segmented-bar" role="radiogroup" aria-label="Appearance">
+              <button type="button" class="segment-btn" data-theme-choice="system"><span class="seg-icon" data-icon="desktop"></span><span data-i18n="themeSystem">跟随系统</span></button>
+              <button type="button" class="segment-btn" data-theme-choice="light"><span class="seg-icon" data-icon="sun"></span><span data-i18n="themeLight">浅色</span></button>
+              <button type="button" class="segment-btn" data-theme-choice="dark"><span class="seg-icon" data-icon="moon"></span><span data-i18n="themeDark">深色</span></button>
+            </div>
+            <select id="theme-input" name="theme" hidden>
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span data-i18n="language">解释语言</span>
+              <select id="language-input">
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label>
+              <span data-i18n="shortcut">取词快捷键</span>
+              <select id="shortcut-input">
+                <option value="Alt+S">Option + S</option>
+                <option value="Alt+Shift+S">Option + Shift + S</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="switch-row">
+            <label class="switch-label" for="auto-pronounce-input">
+              <span data-i18n="autoPronounce">自动朗读单词</span>
+              <small data-i18n="autoPronounceNote">取词卡片出现时自动朗读单词。</small>
+            </label>
+            <label class="switch-control">
+              <input id="auto-pronounce-input" name="autoPronounce" type="checkbox">
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="glass-card permission-section">
+          <div class="permission-row">
+            <div class="card-section-head">
+              <span id="permission-badge" class="section-badge" data-icon="shieldCheck"></span>
+              <div class="section-head-copy">
+                <h2 data-i18n="screenTitle">读取鼠标下的文字</h2>
+                <p data-i18n="screenChecking" id="permission-note" class="section-note">正在检查屏幕录制权限…</p>
+              </div>
+            </div>
+            <button data-i18n="screenAllow" id="permission-button" type="button" class="secondary-pill">允许屏幕录制</button>
+          </div>
+          <p class="field-note permission-privacy" data-i18n="privacy">仅在按下快捷键时截图，并在本机识别。</p>
+        </section>
+
+        <div class="save-row">
+          <button data-i18n="save" type="submit" class="primary-pill">保存设置</button>
+          <p id="save-status" role="status"></p>
+        </div>
+      </form>
+
+      <footer class="settings-footer">
+        <span data-i18n="footerBrand">Peekturn 桌面版</span> <span id="app-version"></span> · Icons: Phosphor Icons (MIT)
+      </footer>
+    </div>
   </main>
 </body>
 </html>

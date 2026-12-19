@@ -8,16 +8,16 @@ const source = fs.readFileSync(sourcePath, 'utf8').split('\nif (new URLSearchPar
 function fixture(hasKey = false, language = 'en') {
   const elements = new Map();
   const get = (selector) => {
-    if (!elements.has(selector)) elements.set(selector, {value:'', placeholder:'', hidden:false, textContent:'', classList:{toggle(){}}, addEventListener(){}});
+    if (!elements.has(selector)) elements.set(selector, {value:'', placeholder:'', hidden:false, textContent:'', innerHTML:'', classList:{toggle(){}}, addEventListener(){}, setAttribute(){}, focus(){}});
     return elements.get(selector);
   };
   const events = new Map();
-  const backend = {settings:{endpoint:'https://api.deepseek.com',model:'deepseek-chat',temperature:.3,language:'en',shortcut:'Alt+S',englishPrompt:'English prompt',chinesePrompt:'Chinese prompt',autoPronounce:false},hasKey,revision:0};
+  const backend = {settings:{endpoint:'https://api.deepseek.com',model:'deepseek-chat',temperature:.3,language:'en',theme:'system',shortcut:'Alt+S',englishPrompt:'English prompt',chinesePrompt:'Chinese prompt',autoPronounce:false},hasKey,revision:0};
   backend.settings.language = language;
   const calls = [];
   const gate = {holdSave:false, holdPreferences:false, save:null, commitSave:null, replySave:null, failSave:null, preferences:null};
   const preferences = () => structuredClone({...backend,screenRecording:true});
-  const context = vm.createContext({document:{querySelector:get,querySelectorAll:()=>[]},window:{mygo:{
+  const context = vm.createContext({document:{documentElement:{dataset:{}},querySelector:get,querySelectorAll:()=>[]},window:{mygo:{
     on(name, handler) { events.set(name, handler); },
     call(method, ...args) {
       calls.push([method,...args]);
@@ -40,7 +40,8 @@ function fixture(hasKey = false, language = 'en') {
       if (method === 'Desktop.DefaultPrompt') return Promise.resolve(args[0] === 'zh' ? 'Chinese default' : 'English default');
       return Promise.resolve();
     }
-  }},console,Promise});
+  }},console,Promise,URL,setTimeout,clearTimeout});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/icons.js'),'utf8'),context);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/i18n.js'),'utf8'),context);
   vm.runInContext(source,context,{filename:sourcePath});
   return {get,backend,events,calls,context,gate};
@@ -55,6 +56,22 @@ const tick = () => new Promise(setImmediate);
     try { await run(); console.log(`PASS: ${name}`); }
     catch (error) { failures.push(name); console.error(`FAIL: ${name}: ${error.message}`); }
   };
+  await check('Official Phosphor icon catalog has non-empty 256x256 SVG paths and Regular/Fill pairs', async () => {
+    const value = fixture();
+    const icons = vm.runInContext('window.PeekturnIcons', value.context);
+    assert.ok(icons && icons.paths && typeof icons.svg === 'function', 'PeekturnIcons must be loaded');
+    const names = Object.keys(icons.paths);
+    assert.ok(names.length >= 25, `Expected full Phosphor catalog, got ${names.length}`);
+    for (const name of names) {
+      const rendered = icons.svg(name);
+      assert.ok(rendered.includes('viewBox="0 0 256 256"'), `Icon ${name} must use 256x256 Phosphor viewBox`);
+      assert.ok(/<path\s+d="[^"]{10,}"/.test(rendered), `Icon ${name} must have a non-empty SVG path`);
+    }
+    for (const pair of [['speaker','speakerFill'], ['pin','pinFill'], ['sparkle','sparkleFill'], ['gear','gearFill'], ['bookOpen','bookOpenFill'], ['shieldCheck','shieldCheckFill'], ['sun','sunFill'], ['moon','moonFill'], ['desktop','desktopFill']]) {
+      assert.ok(icons.paths[pair[0]] && icons.paths[pair[1]], `Missing Regular/Fill pair: ${pair.join('/')}`);
+      assert.notEqual(icons.paths[pair[0]], icons.paths[pair[1]], `Regular and Fill variants must differ: ${pair.join('/')}`);
+    }
+  });
   await check('Settings refresh preserves a card language change', async () => {
     const settings = fixture(); await start(settings);
     settings.backend.settings.language = 'zh'; settings.backend.revision++;
@@ -82,6 +99,15 @@ const tick = () => new Promise(setImmediate);
     assert.equal(value.backend.settings.autoPronounce,true,'The automatic pronunciation toggle must be saved');
     const sent = value.calls.filter(([method])=>method==='Desktop.Save').at(-1)[1];
     assert.equal(sent.autoPronounce,true,'The automatic pronunciation toggle must be submitted');
+  });
+  await check('Theme preference defaults to system and persists dark/light selection', async () => {
+    const value = fixture(); await start(value);
+    assert.equal(value.get('#theme-input').value,'system');
+    value.get('#theme-input').value = 'dark';
+    value.get('#theme-input').oninput();
+    await submit(value);
+    assert.equal(value.backend.settings.theme,'dark');
+    assert.equal(value.context.document.documentElement.dataset.theme,'dark');
   });
   await check('Refreshing keeps unsaved prompts and submits only edited fields', async () => {
     const draft = fixture(); await start(draft);
@@ -162,11 +188,11 @@ const tick = () => new Promise(setImmediate);
   });
   await check('Chinese interface selects Chinese prompt and switches together to English', async () => {
     const value = fixture(false,'zh'); await start(value);
-    assert.equal(vm.runInContext('window.InlineExplainI18n.t("save")',value.context),'保存设置');
+    assert.equal(vm.runInContext('window.PeekturnI18n.t("save")',value.context),'保存设置');
     assert.equal(value.get('#prompt-input').value,'Chinese prompt');
     assert.equal(value.get('#key-input').placeholder,'填写 API Key');
     value.get('#language-input').value = 'en'; value.get('#language-input').onchange();
-    assert.equal(vm.runInContext('window.InlineExplainI18n.t("save")',value.context),'Save settings');
+    assert.equal(vm.runInContext('window.PeekturnI18n.t("save")',value.context),'Save settings');
     assert.equal(value.get('#prompt-input').value,'English prompt');
     await submit(value);
     assert.equal(value.backend.settings.language,'en');

@@ -15,7 +15,7 @@ cd "${0:A:h:h}"
 ./scripts/build.sh
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' packaging/Info.plist)
 BUILD_ROOT="$PWD/build"
-WORK=$(mktemp -d "$BUILD_ROOT/.InlineExplain-package.XXXXXX")
+WORK=$(mktemp -d "$BUILD_ROOT/.Peekturn-package.XXXXXX")
 MOUNT="$WORK/mount"
 FINAL_RELEASE="$BUILD_ROOT/release"
 PREVIOUS_RELEASE="$WORK/previous-release"
@@ -32,14 +32,14 @@ trap 'exit 143' TERM
 PAYLOAD="$WORK/payload"
 OUTPUT="$WORK/release"
 mkdir -p "$PAYLOAD" "$OUTPUT" "$MOUNT"
-ditto "$BUILD_ROOT/InlineExplain.app" "$PAYLOAD/InlineExplain.app"
+ditto "$BUILD_ROOT/Peekturn.app" "$PAYLOAD/Peekturn.app"
 ln -s /Applications "$PAYLOAD/Applications"
-DMG_NAME="InlineExplain-$VERSION-macos-arm64.dmg"
+DMG_NAME="Peekturn-$VERSION-macos-arm64.dmg"
 DMG="$OUTPUT/$DMG_NAME"
-hdiutil create -volname InlineExplain -srcfolder "$PAYLOAD" -fs HFS+ -format UDZO "$DMG"
+hdiutil create -volname Peekturn -srcfolder "$PAYLOAD" -fs HFS+ -format UDZO "$DMG"
 hdiutil verify "$DMG"
 hdiutil attach -nobrowse -readonly -mountpoint "$MOUNT" "$DMG"
-python3 scripts/check_identity.py --app "$MOUNT/InlineExplain.app"
+python3 scripts/check_identity.py --app "$MOUNT/Peekturn.app"
 if ! test -L "$MOUNT/Applications" || test "$(readlink "$MOUNT/Applications")" != /Applications; then
   print -u2 'The DMG is missing its Applications link.'
   exit 1

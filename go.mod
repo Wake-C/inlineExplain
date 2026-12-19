@@ -1,4 +1,4 @@
-module inlineexplain.local/desktop
+module peekturn.local/desktop
 
 go 1.27.3
 

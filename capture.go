@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 
-	"inlineexplain.local/desktop/internal/explain"
+	"peekturn.local/desktop/internal/explain"
 )
 
 type Bounds struct {
@@ -26,7 +26,7 @@ type Capture struct {
 
 func helperPath() string {
 	executable, _ := os.Executable()
-	return filepath.Join(filepath.Dir(executable), "InlineExplainOCR")
+	return filepath.Join(filepath.Dir(executable), "PeekturnOCR")
 }
 
 func captureAt(ctx context.Context, x, y int) (Capture, error) {

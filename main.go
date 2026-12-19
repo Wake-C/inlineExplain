@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"inlineexplain.local/desktop/internal/explain"
+	"peekturn.local/desktop/internal/explain"
 )
 
 //go:embed frontend/*
@@ -33,6 +33,7 @@ type LookupState struct {
 	Passage  explain.Context     `json:"passage"`
 	Answer   explain.Explanation `json:"answer"`
 	Language string              `json:"language"`
+	Theme    string              `json:"theme"`
 	Busy     bool                `json:"busy"`
 	Error    string              `json:"error"`
 	Seconds  float64             `json:"seconds"`
@@ -58,10 +59,10 @@ type Desktop struct {
 func main() {
 	settings, loadError := loadSettings()
 	desktop := &Desktop{settings: settings}
-	mygo.App.SetName("InlineExplain")
+	mygo.App.SetName("Peekturn")
 	mygo.App.SetVersion(appVersion)
 	mygo.App.SetActivationPolicy(mygo.ActivationPolicyAccessory)
-	mygo.Theme.SetSource(mygo.ThemeLight)
+	applyThemeSource(settings.Theme)
 	mygo.App.SetLocale(localeTag(settings.Language))
 	mygo.App.OnWindowAllClosed(func() {})
 	mygo.App.OnActivate(func(visible bool) {
@@ -77,9 +78,10 @@ func main() {
 	mygo.SetFrontend(web)
 	mygo.Bind(desktop)
 	mygo.App.WhenReady(func() {
-		desktop.card = mygo.NewWindow(mygo.WindowOptions{Title: "InlineExplain", URL: "/", Panel: true, Hidden: true,
-			Frameless: true, Transparent: false, BackgroundColor: "#ffffff", CornerRadius: 18,
-			Width: 410, Height: 280, MinWidth: 360, MaxWidth: 480, MinHeight: 150, MaxHeight: 680, DisableResize: true})
+		desktop.card = mygo.NewWindow(mygo.WindowOptions{Title: "Peekturn", URL: "/", Panel: true, Hidden: true,
+			Frameless: true, Transparent: true, Vibrancy: mygo.VibrancyPopover,
+			BackgroundColor: "light-dark(#f7fafe, #181b22)", CornerRadius: 20,
+			Width: 420, Height: 280, MinWidth: 370, MaxWidth: 480, MinHeight: 150, MaxHeight: 760, DisableResize: true})
 		desktop.card.OnClose(desktop.hideOnClose(desktop.Hide))
 		desktop.card.OnBlur(func() {
 			desktop.mu.Lock()
@@ -89,8 +91,8 @@ func main() {
 				desktop.Hide()
 			}
 		})
-		desktop.preferences = mygo.NewWindow(mygo.WindowOptions{Title: nativeText(settings.Language, "InlineExplain Settings", "InlineExplain 设置"), URL: "/?view=settings", Panel: true,
-			Hidden: true, Width: 600, Height: 720, MinWidth: 500, MinHeight: 540, BackgroundColor: "#ffffff"})
+		desktop.preferences = mygo.NewWindow(mygo.WindowOptions{Title: nativeText(settings.Language, "Peekturn Settings", "憩页 设置"), URL: "/?view=settings", Panel: true,
+			Hidden: true, Width: 620, Height: 740, MinWidth: 500, MinHeight: 540, BackgroundColor: "light-dark(#eff5fc, #11151d)"})
 		desktop.preferences.OnClose(desktop.hideOnClose(desktop.preferences.Hide))
 		tray, err := mygo.NewTray(desktop.trayOptions(settings.Language))
 		desktop.tray = tray
@@ -114,7 +116,18 @@ func main() {
 	})
 	mygo.App.OnBeforeQuit(desktop.beforeQuit)
 	if err := mygo.App.Run(); err != nil {
-		log.Fatal("InlineExplain could not start: ", err)
+		log.Fatal("Peekturn could not start: ", err)
+	}
+}
+
+func applyThemeSource(theme string) {
+	switch theme {
+	case "light":
+		mygo.Theme.SetSource(mygo.ThemeLight)
+	case "dark":
+		mygo.Theme.SetSource(mygo.ThemeDark)
+	default:
+		mygo.Theme.SetSource(mygo.ThemeSystem)
 	}
 }
 
@@ -131,7 +144,7 @@ func (d *Desktop) startLookup() {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	d.cancel = cancel
-	d.state = LookupState{ID: d.state.ID + 1, Busy: true, Language: d.settings.Language}
+	d.state = LookupState{ID: d.state.ID + 1, Busy: true, Language: d.settings.Language, Theme: d.settings.Theme}
 	id := d.state.ID
 	d.anchor = point
 	d.mu.Unlock()
@@ -227,6 +240,9 @@ func (d *Desktop) Read() LookupState {
 	if state.Language == "" {
 		state.Language = d.settings.Language
 	}
+	if state.Theme == "" {
+		state.Theme = d.settings.Theme
+	}
 	return state
 }
 
@@ -234,8 +250,8 @@ func (d *Desktop) Resize(height int) {
 	if height < 150 {
 		height = 150
 	}
-	if height > 680 {
-		height = 680
+	if height > 760 {
+		height = 760
 	}
 	d.placeCard(height)
 }
@@ -247,15 +263,15 @@ func (d *Desktop) placeCard(height int) {
 	area := mygo.Screen.DisplayNearestPoint(anchor).WorkArea
 	height = min(height, area.Height-24)
 	x, y := anchor.X+22, anchor.Y+14
-	if x+410 > area.X+area.Width-12 {
-		x = anchor.X - 410 - 22
+	if x+420 > area.X+area.Width-12 {
+		x = anchor.X - 420 - 22
 	}
-	x = max(area.X+12, min(x, area.X+area.Width-422))
+	x = max(area.X+12, min(x, area.X+area.Width-432))
 	if y+height > area.Y+area.Height-12 {
 		y = anchor.Y - height - 18
 	}
 	y = max(area.Y+12, min(y, area.Y+area.Height-height-12))
-	d.card.SetBounds(mygo.Rectangle{X: x, Y: y, Width: 410, Height: height})
+	d.card.SetBounds(mygo.Rectangle{X: x, Y: y, Width: 420, Height: height})
 }
 
 func (d *Desktop) Hide() { d.stop(); d.card.Hide() }
@@ -401,6 +417,12 @@ func (d *Desktop) Save(patch SettingsPatch, apiKey string) (Preferences, error) 
 	if settings.Language != "en" && settings.Language != "zh" {
 		return Preferences{}, errors.New("Choose English or Chinese.")
 	}
+	if settings.Theme == "" {
+		settings.Theme = "system"
+	}
+	if settings.Theme != "system" && settings.Theme != "light" && settings.Theme != "dark" {
+		return Preferences{}, errors.New("Choose system, light, or dark appearance.")
+	}
 	if settings.Shortcut != "Alt+S" && settings.Shortcut != "Alt+Shift+S" {
 		return Preferences{}, errors.New("Choose a supported shortcut.")
 	}
@@ -429,7 +451,16 @@ func (d *Desktop) Save(patch SettingsPatch, apiKey string) (Preferences, error) 
 	d.mu.Lock()
 	d.settings = settings
 	d.settingsRevision++
+	if settings.Theme != old.Theme {
+		d.state.Theme = settings.Theme
+	}
 	d.mu.Unlock()
+	if settings.Theme != old.Theme {
+		applyThemeSource(settings.Theme)
+		if d.card != nil {
+			d.publish()
+		}
+	}
 	if settings.Language != old.Language {
 		d.applyLocale(settings.Language)
 		if d.card != nil && d.card.IsVisible() {

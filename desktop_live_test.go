@@ -11,16 +11,22 @@ import (
 	"testing"
 	"time"
 
-	"inlineexplain.local/desktop/internal/explain"
+	"peekturn.local/desktop/internal/explain"
 )
 
 // Uses the explicitly selected verification profile, with its key in Keychain.
 // Passages are synthetic. The key and provider response bodies are not logged.
 func TestLiveConfiguredProvider(t *testing.T) {
-	service := os.Getenv("INLINEEXPLAIN_LIVE_KEYCHAIN_SERVICE")
-	account := os.Getenv("INLINEEXPLAIN_LIVE_KEYCHAIN_ACCOUNT")
+	service := os.Getenv("PEEKTURN_LIVE_KEYCHAIN_SERVICE")
+	if service == "" {
+		service = os.Getenv("INLINEEXPLAIN_LIVE_KEYCHAIN_SERVICE")
+	}
+	account := os.Getenv("PEEKTURN_LIVE_KEYCHAIN_ACCOUNT")
+	if account == "" {
+		account = os.Getenv("INLINEEXPLAIN_LIVE_KEYCHAIN_ACCOUNT")
+	}
 	if service == "" || account == "" {
-		t.Fatal("Choose the authorized verification profile with INLINEEXPLAIN_LIVE_KEYCHAIN_SERVICE and INLINEEXPLAIN_LIVE_KEYCHAIN_ACCOUNT.")
+		t.Fatal("Choose the authorized verification profile with PEEKTURN_LIVE_KEYCHAIN_SERVICE and PEEKTURN_LIVE_KEYCHAIN_ACCOUNT.")
 	}
 	raw, err := exec.Command("security", "find-generic-password", "-s", service, "-a", account, "-w").Output()
 	if err != nil {

@@ -25,17 +25,17 @@ func (d *Desktop) trayMenu(language string) *mygo.Menu {
 		{Label: nativeText(language, "Explain word under pointer", "解释鼠标下的单词"), Click: func(*mygo.MenuItem, *mygo.Window) { d.startLookup() }},
 		{Label: nativeText(language, "Settings…", "设置…"), Click: func(*mygo.MenuItem, *mygo.Window) { d.OpenSettings() }},
 		mygo.Separator(),
-		{Label: nativeText(language, "Quit InlineExplain", "退出 InlineExplain"), Click: func(*mygo.MenuItem, *mygo.Window) { mygo.App.Quit() }},
+		{Label: nativeText(language, "Quit Peekturn", "退出 憩页"), Click: func(*mygo.MenuItem, *mygo.Window) { mygo.App.Quit() }},
 	})
 }
 
 func (d *Desktop) applyLocale(language string) {
 	mygo.App.SetLocale(localeTag(language))
 	if d.preferences != nil {
-		d.preferences.SetTitle(nativeText(language, "InlineExplain Settings", "InlineExplain 设置"))
+		d.preferences.SetTitle(nativeText(language, "Peekturn Settings", "憩页 设置"))
 	}
 	if d.tray != nil {
 		d.tray.SetMenu(d.trayMenu(language))
-		d.tray.SetToolTip(nativeText(language, "InlineExplain · Point at a word and press Option+S", "InlineExplain · 鼠标指向单词，按 Option+S 取词"))
+		d.tray.SetToolTip(nativeText(language, "Peekturn · Point at a word and press Option+S", "憩页 · 鼠标指向单词，按 Option+S 取词"))
 	}
 }

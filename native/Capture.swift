@@ -33,7 +33,7 @@ enum CaptureError: LocalizedError {
 @MainActor
 func captureWord(x: CGFloat, y: CGFloat, hostPID: Int32) async throws -> CaptureResult {
     guard CGPreflightScreenCaptureAccess() else {
-        throw CaptureError.message("Allow Screen Recording in Settings, then quit and reopen InlineExplain.")
+        throw CaptureError.message("Allow Screen Recording in Settings, then quit and reopen Peekturn.")
     }
     let title = NSWorkspace.shared.frontmostApplication?.localizedName ?? ""
     let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
