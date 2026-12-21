@@ -1,4 +1,4 @@
-<img src="assets/icon.png" width="64" height="64" alt="Peekturn Desktop warm yellow 3D peeking-cat app icon">
+<img src="assets/icon.png" width="64" height="64" alt="Peekturn Desktop pale cream layered paper peeking-cat app icon">
 
 # Peekturn Desktop (Peekturn for macOS)
 

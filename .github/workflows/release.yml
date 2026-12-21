@@ -76,19 +76,19 @@ jobs:
             echo "Tag $tag already exists. Update packaging/Info.plist for a new release." >&2
             exit 1
           fi
-          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
           Point at an English word and press **Option+S** to see its meaning in context.
+          将鼠标停在英文单词上，按下 **Option+S** 即可在当前语境下查看释义。
 
-          - macOS 15 or later, Apple Silicon.
-          - Chinese by default, with English and custom prompts available in Settings.
-          - Local Apple Vision OCR; bring your own compatible model service and API key.
-          - US word pronunciation from Youdao, with optional automatic pronunciation (off by default).
-          - Certificate-backed signing shared by releases, instead of a changing ad-hoc identity.
+          ### Highlights / 更新要点
+          - **Peekturn Desktop** rebrand (`app.peekturn.desktop`) with seamless migration of legacy InlineExplain settings and Keychain API keys. / 品牌升级为 **Peekturn 桌面版**，无损迁移旧版 InlineExplain 设置与钥匙串 API Key。
+          - **Crystal Liquid Glass** (light) and **Focus Dark** (dark) high-opacity frosted popover and Settings UI, paired with MIT **Phosphor Icons** (Regular + Solid Fill). / 全新 **Crystal Liquid Glass** 浅色与 **Focus Dark** 深色高对比毛玻璃界面，搭配 MIT 协议 **Phosphor Icons**。
+          - **Cat 2 · Pale Cream Layered Paper Cat** macOS app icon (`#F6EDD2`) with full Retina `.icns` sizes and monochrome template menu-bar icon. / 全新 **Cat 2 淡奶油层叠纸艺小猫** 应用图标（`#F6EDD2`），配齐 Retina `.icns` 全尺寸与菜单栏单色模板图标。
+          - Single-pass zero-scroll lookup popover, local Apple Vision OCR, BYOK origin-scoped Keychain storage, and US Youdao word pronunciation. / 单屏免滚动释义卡片、本地 Apple Vision OCR、按服务源隔离的钥匙串密钥存储与有道美式单词发音。
 
-          Open the DMG and drag Peekturn to Applications. This package uses a self-signed certificate and is not notarized by Apple. Updating from an ad-hoc build may require granting Screen Recording again. Permission retention across future updates still needs installed-app verification. See the README for first-open steps and privacy details.
-
-          Source: $SOURCE_SHA
+          macOS 15 or later, Apple Silicon. Open the DMG and drag Peekturn to Applications. This package uses a self-signed certificate and is not notarized by Apple; updating from an earlier ad-hoc build may require granting Screen Recording again.
           EOF
+          printf '\nSource: %s\n' "$SOURCE_SHA" >> "$RUNNER_TEMP/release-notes.md"
           gh release create "$tag" "build/release/$filename" build/release/SHA256SUMS.txt \
             --draft --target "$SOURCE_SHA" --title "Peekturn Desktop $version" \
             --notes-file "$RUNNER_TEMP/release-notes.md"

@@ -2,9 +2,9 @@
 status: accepted
 ---
 
-# Crystal Liquid Glass, Phosphor Icons, and A1 Icon Parity with Peekturn Family
+# Crystal Liquid Glass, Phosphor Icons, and Cat 2 Icon Parity with Peekturn Family
 
-Peekturn Desktop shares users and visual identity with Peekturn Android v2.10.1 and Peekturn for YouTube, so we adopt the unified Peekturn design system across every macOS surface instead of maintaining a separate light-only sage-green desktop look. The Lookup Popover and Settings Surface use **Crystal Liquid Glass** (light) and **Focus Dark** obsidian frost (dark) with high-opacity frosted backing (`>= 0.90–0.94` alpha, zero underlying-app bleed-through) and the `#0066DC` cobalt accent (`>= 4.5:1` WCAG AA); the app icon uses the **A1 Satin Sharp 3D** peeking tuxedo cat on `#FBD149` sunny yellow paired with a monochrome Retina template menu-bar cat (`IconIsTemplate: true`); all UI controls use official MIT **Phosphor Icons** (`@phosphor-icons/core@2.1.1`) in Regular (default/inactive) and Solid Fill (active) weights.
+Peekturn Desktop shares users and visual identity with Peekturn Android v2.10.1 and Peekturn for YouTube, so we adopt the unified Peekturn design system across every macOS surface instead of maintaining a separate light-only sage-green desktop look. The Lookup Popover and Settings Surface use **Crystal Liquid Glass** (light) and **Focus Dark** obsidian frost (dark) with high-opacity frosted backing (`>= 0.90–0.94` alpha, zero underlying-app bleed-through) and the `#0066DC` cobalt accent (`>= 4.5:1` WCAG AA); the app icon uses the approved **Cat 2 · Pale Cream Layered Paper Cat** peeking tuxedo cat on `#F6EDD2` pale cream (`#FAF5E2`–`#F2E2BE` subtle paper gradient, `#202731` fur slate, `#C87B54` terracotta book) paired with a monochrome Retina template menu-bar cat (`IconIsTemplate: true`); all UI controls use official MIT **Phosphor Icons** (`@phosphor-icons/core@2.1.1`) in Regular (default/inactive) and Solid Fill (active) weights.
 
 ## Considered Options
 

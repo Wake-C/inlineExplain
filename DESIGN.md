@@ -4,7 +4,7 @@ This document is the single source of truth for visual design, color tokens, ico
 
 ## 1. Visual Direction & Principles
 
-- **Peekturn Family parity**: Share the exact **Crystal Liquid Glass** (light) and **Focus Dark** obsidian frost (dark) surface language, **cobalt `#0066DC`** brand accent, **A1 Satin Sharp 3D** `#FBD149` peeking-cat app icon, and **Phosphor Icons (MIT)** Regular + Solid Fill UI iconography.
+- **Peekturn Family parity**: Share the exact **Crystal Liquid Glass** (light) and **Focus Dark** obsidian frost (dark) surface language, **cobalt `#0066DC`** brand accent, **Cat 2 · Pale Cream Layered Paper Cat** (`#F6EDD2` border median) peeking-cat app icon, and **Phosphor Icons (MIT)** Regular + Solid Fill UI iconography.
 - **Editorial restraint ("de-slop")**: Establish hierarchy through typography, spacing, alignment, and whisper hairlines. Avoid nested bordered cards inside cards, clunky grey pill bubbles, app toolbars or status footers on the Lookup Popover, and unnecessary secondary helper copy—let the layout explain itself.
 - **Quiet continuity**: Help stays brief, close to the pointed word, and effortless to dismiss. The Lookup Popover must preserve the Source Application's focus, full-screen Space, and playback intent; avoid entrance and streaming animations.
 - **WCAG AA contrast**: All interactive text, labels, links, error copy, and active accent fills must meet at least `4.5:1` contrast in both light and dark appearances.
@@ -29,16 +29,16 @@ This document is the single source of truth for visual design, color tokens, ico
 | **Muted Ink** | `#425268` | `#A4B0C2` | IPA, part of speech, translations, metadata |
 | **Hairline Divider** | `#D2E0EE` (or `7–10%` ink alpha) | Subtle light hairline (`10–14%` white) | Example dividers and Settings section rules |
 | **Error** | `#A93530` | High-contrast coral-red (`>= 4.5:1`) | Inline failure text beside recovery actions |
-| **App Icon Yellow** | `#FBD149` | `#FBD149` | Reserved **exclusively** for the macOS app icon and brand mark—never an in-app UI tint |
+| **App Icon Pale Cream** | `#F6EDD2` | `#F6EDD2` | Border median of the Cat 2 Layered Paper Cat icon (`#FAF5E2`–`#F2E2BE` subtle paper gradient); reserved **exclusively** for the app icon and brand mark—never an in-app UI tint |
 
 ### Theme Resolution
 - Both the **Lookup Popover** and the **Settings Surface** follow macOS system appearance (`prefers-color-scheme: light | dark`) seamlessly.
 
 ## 3. App Icon & Menu Bar Companion Specification
 
-- **macOS App Icon (`.icns`)**: **A1 Satin Sharp 3D** peeking tuxedo cat over an open warm-orange book on a warm sunny yellow background (`#FBD149`) framed for the macOS squircle silhouette.
-  - Sharp, dimensional 3D shading with smooth satin highlights—zero crease lines, zero muddy outer strokes, and crisp silhouette separation across every `.icns` slot (`16`, `32`, `128`, `256`, `512` at `1x` and `2x`).
-  - `#FBD149` yellow belongs strictly to the app icon and brand emblem, never to card chrome or controls.
+- **macOS App Icon (`.icns`)**: **Cat 2 · Pale Cream Layered Paper Cat** peeking tuxedo cat (`#202731` fur slate, `#D69B7D` inner ear) over an open terracotta book (`#C87B54`) on a soft pale-cream paper gradient (`#F6EDD2` border median, `#FAF5E2` top-left highlight to `#F2E2BE` bottom-right warm tint) framed inside an Apple HIG `n=5` continuous superellipse squircle (`824 × 824` inside `1024 × 1024` transparent canvas with soft dual-layer drop shadow and subtle hairline rim).
+  - Clean layered-paper contours and soft depth—zero muddy outer strokes, crisp silhouette separation across every `.icns` slot (`16`, `32`, `128`, `256`, `512` at `1x` and `2x`), and a tight shadowless `192 × 192` squircle (`frontend/brand-icon.png`) for the Settings brand mark.
+  - `#F6EDD2` pale cream belongs strictly to the app icon and brand emblem, never to card chrome or controls.
 - **Menu Bar Companion Icon**: Monochrome **template** peeking-cat silhouette (`36 × 36 px` Retina PNG containing only pure black and transparent pixels, `IconIsTemplate: true`, with no text title beside it) so macOS renders it cleanly on light, dark, and tinted menu bars.
 
 ## 4. In-App Icon System (Phosphor MIT)

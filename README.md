@@ -1,4 +1,4 @@
-<img src="assets/icon.png" width="64" height="64" alt="Peekturn 桌面版暖黄色 3D 探头小猫应用图标">
+<img src="assets/icon.png" width="64" height="64" alt="Peekturn 桌面版淡奶油层叠纸艺探头小猫应用图标">
 
 # Peekturn 桌面版（憩页桌面版）
 

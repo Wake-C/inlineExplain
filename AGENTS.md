@@ -7,10 +7,10 @@
 Read the relevant single-source-of-truth doc before making changes:
 
 - **[CONTEXT.md](CONTEXT.md)** — Pure domain glossary (use these canonical terms and avoid listed aliases in prose, UI copy, and reviews).
-- **[DESIGN.md](DESIGN.md)** — Authoritative Peekturn Desktop design system aligned with Peekturn Android v2.10.1 and Peekturn for YouTube: Crystal Liquid Glass / Focus Dark tokens, `#0066DC` cobalt accent, A1 `#FBD149` 3D app icon & monochrome template menu-bar cat, Phosphor Regular+Fill icon contract, single-pass zero-scroll Lookup Popover anatomy, and Settings progressive disclosure.
+- **[DESIGN.md](DESIGN.md)** — Authoritative Peekturn Desktop design system aligned with Peekturn Android v2.10.1 and Peekturn for YouTube: Crystal Liquid Glass / Focus Dark tokens, `#0066DC` cobalt accent, Cat 2 Pale Cream (`#F6EDD2`) Layered Paper Cat app icon & monochrome template menu-bar cat, Phosphor Regular+Fill icon contract, single-pass zero-scroll Lookup Popover anatomy, and Settings progressive disclosure.
 - **[docs/adr/](docs/adr/)** — Architecture Decision Records:
   - [0001 — Peekturn Desktop Rebrand and Continuity Boundary](docs/adr/0001-peekturn-desktop-rebrand-and-settings-migration-boundary.md)
-  - [0002 — Crystal Liquid Glass, Phosphor Icons, and A1 Icon Parity](docs/adr/0002-crystal-liquid-glass-phosphor-icons-and-a1-icon-parity.md)
+  - [0002 — Crystal Liquid Glass, Phosphor Icons, and Cat 2 Icon Parity](docs/adr/0002-crystal-liquid-glass-phosphor-icons-and-a1-icon-parity.md)
   - [0003 — Single-Pass Dynamic Zero-Scroll Lookup Popover](docs/adr/0003-single-pass-dynamic-zero-scroll-lookup-popover.md)
   - [0004 — Local ScreenCaptureKit and Apple Vision OCR Helper](docs/adr/0004-local-screencapturekit-vision-ocr-and-geometry-context.md)
   - [0005 — BYOK Origin-Scoped Keychain and Tiered Word Audio](docs/adr/0005-byok-origin-scoped-keychain-and-tiered-word-audio.md)
@@ -51,7 +51,7 @@ Requires **macOS 15+** (Apple Silicon), Xcode Command Line Tools, Go (version de
 1. **Brand & Ecosystem Scope**: Brand identity is **Peekturn Desktop** (`Peekturn for macOS` / `憩页桌面版`), part of the Peekturn family alongside Peekturn Android and Peekturn for YouTube. This repository owns only the macOS app; shared prompt provenance does not make other Peekturn workspaces part of this project.
 2. **README Hygiene**: Never add "inspired by / referenced from other projects" notes in user-facing READMEs (`README.md`, `README.en.md`). Keep all third-party code, icon, and prompt provenance strictly in [`NOTICE`](NOTICE).
 3. **Visual & Icon Invariants**: Follow [`DESIGN.md`](DESIGN.md) strictly:
-   - **A1 Satin Sharp 3D** yellow `#FBD149` peeking-cat app icon + pure-black monochrome template menu-bar cat (`IconIsTemplate: true`).
+   - **Cat 2 Pale Cream Layered Paper Cat** (`#F6EDD2` border median) peeking-cat app icon + pure-black monochrome template menu-bar cat (`IconIsTemplate: true`).
    - Official MIT **Phosphor Icons** (`@phosphor-icons/core@2.1.1`) only: **Regular** for inactive/default states, **Solid Fill** for active states. Strictly ban hand-coded LLM SVG paths and muddy 20%-alpha duotone strokes.
    - **Crystal Liquid Glass** (light) and **Focus Dark** (dark) with high-readability frosted backing (zero underlying-app bleed-through) and `#0066DC` cobalt accent (`>= 4.5:1` WCAG AA).
 4. **Lookup Popover Invariant**: Single-pass, dynamically sized to content with **zero internal scrolling after open**, nonactivating `NSPanel` preserving Source Application focus, full-screen Space, and playback intent; speaker button hugging the headword on the left, borderless left-accented Context Strip, hairline-separated bilingual examples (max 2), and clean inline synonyms/antonyms (no clunky grey pill bubbles). Keep provider setup and occasional controls on the separate Settings Surface.
