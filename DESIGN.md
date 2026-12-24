@@ -65,7 +65,7 @@ The Lookup Popover is Peekturn Desktop's core surface and must preserve every ru
 ### Single-Pass Anatomy (Top to Bottom)
 1. **Header**: Headword (`<h1>`) with the primary word-pronunciation **speaker button hugging the headword immediately on its left**, quiet secondary actions (such as copy) aligned cleanly on the right, and a draggable header strip; followed by compact inline `UK` / `US` IPA and part-of-speech metadata.
 2. **Core Meaning**: Plain-language primary sense in editorial serif.
-3. **Context Strip**: **Borderless left-accented strip** (vertical cobalt accent bar on the left over a subtle, clean tint—**no** heavy inner bordered box) stating what the Headword means in this exact sentence directly, without filler prefixes such as `"此处指"`, `"这里指"`, `"Here it means"`, or `"It describes"`. Keep the original captured sentence available on demand (`Original sentence` / `查看原句`) with the exact pointed occurrence highlighted.
+3. **Context Strip**: **Borderless left-accented strip** (vertical cobalt accent bar on the left over a subtle, clean tint—**no** heavy inner bordered box) stating what the Headword means in this exact sentence directly, without filler prefixes such as `"此处指"`, `"这里指"`, `"Here it means"`, or `"It describes"`.
 4. **Examples**: Up to two complete sentences (English + Simplified Chinese translation in `zh` mode; English only in `en` mode) separated by crisp **hairline dividers**, each with a compact inline speaker button—**no** nested bordered card around each example.
 5. **Word Relations**: Near-synonyms (`Similar` / `近义词`) and antonyms (`Opposite` / `反义词`) rendered as **clean inline text rows**—**never** clunky grey pill bubbles or boxed chips.
 6. **Recovery State**: Inline error copy with quiet `Try again` and `Settings` text actions when capture or model lookup fails.
@@ -74,7 +74,7 @@ The Lookup Popover is Peekturn Desktop's core surface and must preserve every ru
 ### Dynamic Zero-Scroll Sizing & Placement
 - Measure the rendered content height and dynamically resize the floating panel so **zero internal scrolling occurs after the Lookup Popover opens** on standard desktop displays.
 - Do **not** impose a cramped fixed height cap that forces scrolling on normal explanations; clamp height only to real available display work area (`WorkArea.Height - margin`).
-- Anchor beside the OCR-measured word bounding box (flipping left or above before clipping display work-area edges) and re-measure when streamed fields complete or `Original sentence` expands.
+- Anchor beside the OCR-measured word bounding box (flipping left or above before clipping display work-area edges) and re-measure when streamed fields complete.
 
 ### Focus, Playback & Dismissal
 - Render inside a **nonactivating `NSPanel`** so the Source Application keeps keyboard focus, active full-screen Space, and media playback intent.

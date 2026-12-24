@@ -81,10 +81,9 @@ jobs:
           将鼠标停在英文单词上，按下 **Option+S** 即可在当前语境下查看释义。
 
           ### Highlights / 更新要点
-          - **Peekturn Desktop** rebrand (`app.peekturn.desktop`) with seamless migration of legacy InlineExplain settings and Keychain API keys. / 品牌升级为 **Peekturn 桌面版**，无损迁移旧版 InlineExplain 设置与钥匙串 API Key。
-          - **Crystal Liquid Glass** (light) and **Focus Dark** (dark) high-opacity frosted popover and Settings UI, paired with MIT **Phosphor Icons** (Regular + Solid Fill). / 全新 **Crystal Liquid Glass** 浅色与 **Focus Dark** 深色高对比毛玻璃界面，搭配 MIT 协议 **Phosphor Icons**。
-          - **Cat 2 · Pale Cream Layered Paper Cat** macOS app icon (`#F6EDD2`) with full Retina `.icns` sizes and monochrome template menu-bar icon. / 全新 **Cat 2 淡奶油层叠纸艺小猫** 应用图标（`#F6EDD2`），配齐 Retina `.icns` 全尺寸与菜单栏单色模板图标。
-          - Single-pass zero-scroll lookup popover, local Apple Vision OCR, BYOK origin-scoped Keychain storage, and US Youdao word pronunciation. / 单屏免滚动释义卡片、本地 Apple Vision OCR、按服务源隔离的钥匙串密钥存储与有道美式单词发音。
+          - Removed the **Original sentence** disclosure row, spacing, and divider from the lookup popover to keep the card tighter and focused on meaning, context, examples, and word relations. / 移除释义卡片底部的「查看原句」折叠行及对应间距与分割线，让卡片更紧凑聚焦。
+          - Verified and retained **Youdao Dictionary** US recorded word audio (`https://dict.youdao.com/dictvoice?audio=<word>&type=2`, played via `afplay`) as primary word pronunciation, with macOS `say` used only on failure fallback. / 确认并保留有道词典美式原声单词发音（经 `afplay` 播放）作为首选，仅在获取或播放失败时回退到系统 `say`。
+          - Preserved existing layout, styles, context selection, explanation logic, and fixed-certificate signing continuity. / 保留现有布局、样式、上下文截取、解释逻辑与固定签名证书连续性。
 
           macOS 15 or later, Apple Silicon. Open the DMG and drag Peekturn to Applications. This package uses a self-signed certificate and is not notarized by Apple; updating from an earlier ad-hoc build may require granting Screen Recording again.
           EOF

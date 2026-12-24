@@ -13,6 +13,6 @@ Hover lookups must let readers understand a word and immediately resume reading 
 
 ## Consequences
 
-- `placeCard()` and `Resize()` clamp height only to real display work-area room rather than an artificial low ceiling, flipping anchor direction cleanly before clipping screen edges and re-measuring after streamed fields settle or `Original sentence` expands.
+- `placeCard()` and `Resize()` clamp height only to real display work-area room rather than an artificial low ceiling, flipping anchor direction cleanly before clipping screen edges and re-measuring after streamed fields settle.
 - Prompt templates (`internal/explain/prompts/`) and schema validation (`internal/explain/explanation.go`) enforce concise entries (1–2 examples, single-line relations `<= 160` runes) so complete explanations fit naturally without scrollbars.
 - Clicking outside or pressing `Escape` hides the panel and cancels active capture, streaming, and speech unless explicitly pinned; closing either window hides it instead of quitting the Menu Bar Companion (`lifecycle_test.go`).

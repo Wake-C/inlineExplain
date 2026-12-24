@@ -7,8 +7,28 @@ const source = fs.readFileSync(sourcePath, 'utf8').split('\nif (new URLSearchPar
 
 function fixture(hasKey = false, language = 'en') {
   const elements = new Map();
+  const makeNode = (tag = 'div', className = '', textContent = '') => ({
+    tagName: tag.toUpperCase(),
+    className,
+    value:'',
+    placeholder:'',
+    hidden:false,
+    disabled:false,
+    textContent,
+    innerHTML:'',
+    children:[],
+    lang:'',
+    title:'',
+    onclick:null,
+    classList:{toggle(){}},
+    addEventListener(){},
+    setAttribute(){},
+    focus(){},
+    replaceChildren(...nodes){ this.children = nodes; },
+    append(...nodes){ this.children.push(...nodes); },
+  });
   const get = (selector) => {
-    if (!elements.has(selector)) elements.set(selector, {value:'', placeholder:'', hidden:false, textContent:'', innerHTML:'', classList:{toggle(){}}, addEventListener(){}, setAttribute(){}, focus(){}});
+    if (!elements.has(selector)) elements.set(selector, makeNode());
     return elements.get(selector);
   };
   const events = new Map();
@@ -17,7 +37,18 @@ function fixture(hasKey = false, language = 'en') {
   const calls = [];
   const gate = {holdSave:false, holdPreferences:false, save:null, commitSave:null, replySave:null, failSave:null, preferences:null};
   const preferences = () => structuredClone({...backend,screenRecording:true});
-  const context = vm.createContext({document:{documentElement:{dataset:{}},querySelector:get,querySelectorAll:()=>[]},window:{mygo:{
+  const context = vm.createContext({
+    document:{
+      documentElement:{dataset:{}},
+      querySelector:get,
+      querySelectorAll:()=>[],
+      addEventListener(){},
+      createElement:(tag)=>makeNode(tag),
+      createTextNode:(text)=>({textContent:text}),
+    },
+    ResizeObserver: class { observe(){} },
+    requestAnimationFrame:(fn)=>fn(),
+    window:{mygo:{
     on(name, handler) { events.set(name, handler); },
     call(method, ...args) {
       calls.push([method,...args]);
@@ -37,6 +68,7 @@ function fixture(hasKey = false, language = 'en') {
         });
         return Promise.resolve(commit());
       }
+      if (method === 'Desktop.Read') return Promise.resolve({id:0,language,theme:'system',busy:false,error:'',pinned:false,passage:{},answer:{}});
       if (method === 'Desktop.DefaultPrompt') return Promise.resolve(args[0] === 'zh' ? 'Chinese default' : 'English default');
       return Promise.resolve();
     }
@@ -196,6 +228,51 @@ const tick = () => new Promise(setImmediate);
     assert.equal(value.get('#prompt-input').value,'English prompt');
     await submit(value);
     assert.equal(value.backend.settings.language,'en');
+  });
+  await check('Lookup popup omits Original sentence and Reselect rows while preserving caret style', async () => {
+    const frontendDir = path.join(__dirname, '../frontend');
+    const html = fs.readFileSync(path.join(frontendDir, 'index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(frontendDir, 'style.css'), 'utf8');
+    const i18n = fs.readFileSync(path.join(frontendDir, 'i18n.js'), 'utf8');
+    for (const pattern of [/source-details/, /source-disclosure/, /Original sentence/i, /查看原句/, /reselect/i, /重新选择|重选/]) {
+      assert.ok(!pattern.test(html), `index.html must not match ${pattern}`);
+      assert.ok(!pattern.test(i18n), `i18n.js must not match ${pattern}`);
+    }
+    assert.ok(!/\.source-disclosure\b|\.source\s*\{|\.source\s+mark\b/.test(css), 'style.css must remove Original sentence rules');
+    assert.ok(/\.disclosure-caret\s+svg\b/.test(css), 'style.css must keep .disclosure-caret for Settings');
+  });
+  await check('Lookup card renders context, examples, relations, long words and calls SpeakWord without source row', async () => {
+    const value = fixture(true, 'zh');
+    await vm.runInContext('initCard()', value.context);
+    const sample = {
+      id: 2,
+      language: 'zh',
+      theme: 'light',
+      busy: false,
+      error: '',
+      pinned: false,
+      passage: { selection: 'supercalifragilisticexpialidocious', before: 'That is a', after: 'word.' },
+      answer: {
+        term: 'supercalifragilisticexpialidocious',
+        partOfSpeech: '形容词',
+        usIpa: '/ˌsuːpərˌkælɪˌfrædʒɪˌlɪstɪkˌɛkspiˌælɪˈdoʊʃəs/',
+        ukIpa: '/ˌsuːpəˌkælɪˌfrædʒɪˌlɪstɪkˌekspiˌælɪˈdəʊʃəs/',
+        meaning: '极好得难以形容的。',
+        context: '用来夸张形容这个词又长又奇特。',
+        examples: [{ text: 'It was a supercalifragilisticexpialidocious evening.', translation: '那是一个妙不可言的夜晚。' }],
+        synonyms: 'wonderful, marvelous',
+        antonyms: 'terrible',
+      },
+    };
+    value.events.get('lookup:changed')(sample);
+    assert.equal(value.get('#term').textContent, sample.answer.term);
+    assert.equal(value.get('#speak').disabled, false);
+    assert.equal(value.get('#context-section').hidden, false);
+    assert.equal(value.get('#examples-section').hidden, false);
+    assert.equal(value.get('#relations').hidden, false);
+    assert.equal(value.get('#retry').hidden, false);
+    value.get('#speak').onclick();
+    assert.deepEqual(value.calls.filter(([m]) => m === 'Desktop.SpeakWord'), [['Desktop.SpeakWord', 'supercalifragilisticexpialidocious']]);
   });
   if (failures.length) process.exitCode = 1;
 })().catch(error=>{ console.error(error.message); process.exitCode=1; });

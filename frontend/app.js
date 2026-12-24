@@ -86,16 +86,6 @@ function render(value) {
   $('#context').textContent = answer.context || '';
 
   const passage = value.passage || {};
-  const hasSource = Boolean(passage.selection || passage.before || passage.after);
-  $('#source-details').hidden = !hasSource || !answer.meaning;
-  $('#source-label').textContent = t('source');
-  $('#source').replaceChildren();
-  $('#source').append(
-    document.createTextNode(`${passage.before || ''} `),
-    element('mark', '', passage.selection || ''),
-    document.createTextNode(` ${passage.after || ''}`)
-  );
-  $('#source').lang = 'en';
 
   $('#examples-section').hidden = !answer.examples?.length;
   $('#examples').replaceChildren(...(answer.examples || []).map((example) => {
@@ -165,7 +155,6 @@ async function initCard() {
   if ($('#pin')) $('#pin').onclick = () => call('TogglePin').catch(failure);
   if ($('#close')) $('#close').onclick = () => call('Hide').catch(() => {});
   $('#retry').onclick = () => call('Retry').catch(failure);
-  $('#source-details').addEventListener('toggle', resize);
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape') call('Hide'); });
   new ResizeObserver(resize).observe($('#content-body'));
   window.mygo.on('lookup:changed', render);
