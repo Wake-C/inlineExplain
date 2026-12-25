@@ -728,10 +728,44 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 14px 0 6px;
+  margin: 14px 0 7px;
+}
+.prompt-heading-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 .prompt-heading label {
   margin: 0;
+  white-space: nowrap;
+}
+.prompt-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--track-bg);
+  border: 1px solid var(--hairline);
+}
+.prompt-lang-btn {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 8px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.prompt-lang-btn:hover:not(.active) {
+  color: var(--ink);
+}
+.prompt-lang-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .text-button {

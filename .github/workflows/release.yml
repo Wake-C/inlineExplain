@@ -81,9 +81,10 @@ jobs:
           将鼠标停在英文单词上，按下 **Option+S** 即可在当前语境下查看释义。
 
           ### Highlights / 更新要点
-          - Removed the **Original sentence** disclosure row, spacing, and divider from the lookup popover to keep the card tighter and focused on meaning, context, examples, and word relations. / 移除释义卡片底部的「查看原句」折叠行及对应间距与分割线，让卡片更紧凑聚焦。
-          - Verified and retained **Youdao Dictionary** US recorded word audio (`https://dict.youdao.com/dictvoice?audio=<word>&type=2`, played via `afplay`) as primary word pronunciation, with macOS `say` used only on failure fallback. / 确认并保留有道词典美式原声单词发音（经 `afplay` 播放）作为首选，仅在获取或播放失败时回退到系统 `say`。
-          - Preserved existing layout, styles, context selection, explanation logic, and fixed-certificate signing continuity. / 保留现有布局、样式、上下文截取、解释逻辑与固定签名证书连续性。
+          - **SP-7 abbreviation expansion in context**: Updated both built-in English and Chinese prompts so abbreviations, acronyms, initialisms, and shorthand (e.g., `PMO`, `CDN`, `i18n`, `k8s`) spell out their full English term with the short form in brackets in the `context` field while keeping ordinary words unchanged. / 更新内置中英文系统指令（SP-7），遇到缩写、首字母缩写与简写时在 `context` 中展开英文全称并在括号内保留缩写，普通词解释保持不变。
+          - **Automatic prompt migration**: Unmodified pre-SP-7 built-in prompts (`v0.1.6` and `v0.1.8–v0.2.1`) and empty prompts automatically upgrade to SP-7 on load; user-customized prompts are preserved verbatim. Default prompts now persist as empty strings so future built-in upgrades apply automatically. / 自动迁移未修改的旧版内置指令（`v0.1.6` 及 `v0.1.8–v0.2.1`）和空指令至 SP-7；用户自定义指令完整保留。默认指令保存为空字符串，便于后续版本自动升级。
+          - **Advanced System Prompt settings**: Consolidated custom prompt editing under a clean **Advanced** disclosure with independent **中文 / EN** prompt tabs and a **Restore default** button, keeping the default Settings view uncluttered. / 将自定义 System Prompt 编辑整理至可折叠的「高级设置」中，支持独立切换 **中文 / EN** 指令标签页并一键恢复默认，默认界面更清爽。
+          - **Unified Peekturn naming**: Replaced remaining Chinese `憩页` labels in Settings, tray menu, and tooltip with `Peekturn` for consistent branding across both languages. / 统一中文界面的设置标题、菜单栏与提示文案为 `Peekturn`，保持中英文品牌一致。
 
           macOS 15 or later, Apple Silicon. Open the DMG and drag Peekturn to Applications. This package uses a self-signed certificate and is not notarized by Apple; updating from an earlier ad-hoc build may require granting Screen Recording again.
           EOF

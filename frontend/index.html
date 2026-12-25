@@ -108,7 +108,7 @@
             <summary>
               <span class="disclosure-left">
                 <span class="disclosure-icon" data-icon="sliders"></span>
-                <span data-i18n="advancedToggle">服务地址、温度与指令</span>
+                <span data-i18n="advancedToggle">高级设置</span>
               </span>
               <span class="disclosure-caret" data-icon="caretDown"></span>
             </summary>
@@ -126,11 +126,17 @@
               <p class="field-note" data-i18n="serviceNote">填写兼容 Chat Completions 的服务地址。API Key 保存在 macOS 钥匙串中。</p>
 
               <div class="prompt-heading">
-                <label for="prompt-input" data-i18n="prompt">解释指令（Prompt）</label>
+                <div class="prompt-heading-left">
+                  <label for="prompt-input" data-i18n="prompt">系统指令（System Prompt）</label>
+                  <div class="prompt-lang-switch" role="tablist" aria-label="Prompt language">
+                    <button type="button" class="prompt-lang-btn" role="tab" data-prompt-lang="zh">中文</button>
+                    <button type="button" class="prompt-lang-btn" role="tab" data-prompt-lang="en">EN</button>
+                  </div>
+                </div>
                 <button data-i18n="reset" id="reset-prompt" type="button" class="text-button">恢复默认</button>
               </div>
               <textarea id="prompt-input" rows="8" spellcheck="false"></textarea>
-              <p class="field-note" data-i18n="promptNote">中英文分别保存自己的指令，切换语言时会使用对应版本。</p>
+              <p class="field-note" data-i18n="promptNote">中英文指令分别保存。请保留 JSON 字段，确保卡片正常显示。</p>
             </div>
           </details>
         </section>

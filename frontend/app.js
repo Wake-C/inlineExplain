@@ -187,6 +187,7 @@ async function initSettings() {
   let saved = null;
   const draft = {};
   let editingLanguage = 'en';
+  let promptLanguagePinned = false;
   let refreshID = 0;
   let pendingSave = null;
   let latestRevision = -1;
@@ -246,6 +247,12 @@ async function initSettings() {
     if (permBadge) {
       permBadge.innerHTML = icon(preferences.screenRecording ? 'shieldCheckFill' : 'shieldCheck');
     }
+
+    document.querySelectorAll('[data-prompt-lang]').forEach((btn) => {
+      const active = btn.dataset.promptLang === editingLanguage;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
   }
 
   function display(preferences) {
@@ -263,7 +270,7 @@ async function initSettings() {
       if (el) el.value = current[key];
     }
     $('#auto-pronounce-input').checked = Boolean(current.autoPronounce);
-    editingLanguage = current.language;
+    if (!promptLanguagePinned) editingLanguage = current.language;
     $('#prompt-input').value = current[promptKey()];
     const hasKey = preferences.hasKey && current.endpoint === saved.endpoint;
     $('#key-input').placeholder = t(hasKey ? 'keySaved' : 'keyAdd');
@@ -315,12 +322,23 @@ async function initSettings() {
     };
   });
 
+  document.querySelectorAll('[data-prompt-lang]').forEach((btn) => {
+    btn.onclick = () => {
+      edit(promptKey(), $('#prompt-input').value);
+      editingLanguage = btn.dataset.promptLang === 'zh' ? 'zh' : 'en';
+      promptLanguagePinned = true;
+      $('#prompt-input').value = ({ ...saved, ...draft })[promptKey()];
+      if (latestPreferences) syncVisualControls({ ...saved, ...draft }, latestPreferences);
+    };
+  });
+
   $('#auto-pronounce-input').onchange = () => edit('autoPronounce', $('#auto-pronounce-input').checked);
   $('#prompt-input').oninput = () => edit(promptKey(), $('#prompt-input').value);
   $('#language-input').onchange = () => {
     edit(promptKey(), $('#prompt-input').value);
     edit('language', $('#language-input').value);
     editingLanguage = $('#language-input').value;
+    promptLanguagePinned = false;
     $('#prompt-input').value = ({ ...saved, ...draft })[promptKey()];
     if (latestPreferences) display(latestPreferences);
   };

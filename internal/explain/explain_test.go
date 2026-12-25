@@ -154,6 +154,15 @@ func TestDefaultPromptExpandsAbbreviationsInContext(t *testing.T) {
 	if !strings.Contains(zh, "只输出符合要求的 JSON，包含所有必填项，不加推理或其他字段。") {
 		t.Fatal("Chinese prompt lost its output instruction")
 	}
+	if !IsDefaultPrompt("en", en) || !IsDefaultPrompt("zh", zh) {
+		t.Fatal("Current SP-7 prompts must match IsDefaultPrompt")
+	}
+	if IsLegacyDefaultPrompt("en", en) || IsLegacyDefaultPrompt("zh", zh) {
+		t.Fatal("Current SP-7 prompts must not be flagged as legacy")
+	}
+	if ResolvePrompt("en", "custom") != "custom" || ResolvePrompt("zh", "") != zh {
+		t.Fatal("ResolvePrompt must preserve custom text and fill empty text with SP-7")
+	}
 }
 
 func TestEndpointNormalization(t *testing.T) {

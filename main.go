@@ -91,7 +91,7 @@ func main() {
 				desktop.Hide()
 			}
 		})
-		desktop.preferences = mygo.NewWindow(mygo.WindowOptions{Title: nativeText(settings.Language, "Peekturn Settings", "憩页 设置"), URL: "/?view=settings", Panel: true,
+		desktop.preferences = mygo.NewWindow(mygo.WindowOptions{Title: nativeText(settings.Language, "Peekturn Settings", "Peekturn 设置"), URL: "/?view=settings", Panel: true,
 			Hidden: true, Width: 620, Height: 740, MinWidth: 500, MinHeight: 540, BackgroundColor: "light-dark(#eff5fc, #11151d)"})
 		desktop.preferences.OnClose(desktop.hideOnClose(desktop.preferences.Hide))
 		tray, err := mygo.NewTray(desktop.trayOptions(settings.Language))
@@ -190,9 +190,9 @@ func (d *Desktop) runExplanation(ctx context.Context, id uint64, started time.Ti
 	d.mu.Lock()
 	settings, passage := d.settings, d.state.Passage
 	d.mu.Unlock()
-	prompt := settings.EnglishPrompt
+	prompt := explain.ResolvePrompt("en", settings.EnglishPrompt)
 	if settings.Language == "zh" {
-		prompt = settings.ChinesePrompt
+		prompt = explain.ResolvePrompt("zh", settings.ChinesePrompt)
 	}
 	key, err := readKey(settings.Endpoint)
 	if err != nil {
@@ -337,7 +337,12 @@ func (d *Desktop) ChangeLanguage(language string) error {
 	d.mu.Lock()
 	settings := d.settings
 	settings.Language = language
-	if err := saveSettings(settings); err != nil {
+	settings.EnglishPrompt = explain.ResolvePrompt("en", settings.EnglishPrompt)
+	settings.ChinesePrompt = explain.ResolvePrompt("zh", settings.ChinesePrompt)
+	persisted := settings
+	persisted.EnglishPrompt = explain.StorablePrompt("en", persisted.EnglishPrompt)
+	persisted.ChinesePrompt = explain.StorablePrompt("zh", persisted.ChinesePrompt)
+	if err := saveSettings(persisted); err != nil {
 		d.mu.Unlock()
 		return err
 	}
@@ -388,12 +393,8 @@ func (d *Desktop) Preferences() Preferences {
 	settings := d.settings
 	revision := d.settingsRevision
 	d.mu.Unlock()
-	if settings.EnglishPrompt == "" {
-		settings.EnglishPrompt = explain.DefaultPrompt("en")
-	}
-	if settings.ChinesePrompt == "" {
-		settings.ChinesePrompt = explain.DefaultPrompt("zh")
-	}
+	settings.EnglishPrompt = explain.ResolvePrompt("en", settings.EnglishPrompt)
+	settings.ChinesePrompt = explain.ResolvePrompt("zh", settings.ChinesePrompt)
 	key, _ := readKey(settings.Endpoint)
 	return Preferences{Settings: settings, Revision: revision, Version: appVersion, HasKey: key != "", ScreenRecording: screenPermission(false)}
 }
@@ -439,7 +440,12 @@ func (d *Desktop) Save(patch SettingsPatch, apiKey string) (Preferences, error) 
 			return Preferences{}, err
 		}
 	}
-	if err := saveSettings(settings); err != nil {
+	settings.EnglishPrompt = explain.ResolvePrompt("en", settings.EnglishPrompt)
+	settings.ChinesePrompt = explain.ResolvePrompt("zh", settings.ChinesePrompt)
+	persisted := settings
+	persisted.EnglishPrompt = explain.StorablePrompt("en", persisted.EnglishPrompt)
+	persisted.ChinesePrompt = explain.StorablePrompt("zh", persisted.ChinesePrompt)
+	if err := saveSettings(persisted); err != nil {
 		if settings.Shortcut != old.Shortcut {
 			mygo.GlobalShortcut.Unregister(settings.Shortcut)
 		}

@@ -5,7 +5,9 @@ package explain
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -15,12 +17,70 @@ import (
 //go:embed prompts/*.txt
 var prompts embed.FS
 
-func DefaultPrompt(language string) string {
+// SHA-256 digests of previously shipped, unmodified built-in prompts
+// (after CRLF->LF normalization and strings.TrimSpace):
+//   - v0.1.6 (b8234a5)
+//   - v0.1.8–v0.2.1 (12e0684, pre-SP-7)
+var legacyDefaultPromptHashes = map[string]map[string]bool{
+	"en": {
+		"912081e7760c54e646f7752aaa9cbf05ac3eceef35c2dfcf5a01da30d55ec54c": true,
+		"697f7bc6f71801748ee8c5aa3b426849c62d253e1b5a6ff327ccffc6c90584e8": true,
+	},
+	"zh": {
+		"dc2902fa41977467be2fd84cfef1ab7ee8d29c7eabd35dc912d4905936ce7782": true,
+		"2fa4023ab797e97f777e94712860dc23c5db8a10e14bda59e00eecb0e45da799": true,
+	},
+}
+
+func promptLanguage(language string) string {
 	if language != "zh" {
-		language = "en"
+		return "en"
 	}
-	data, _ := prompts.ReadFile("prompts/" + language + ".txt")
-	return strings.TrimSpace(string(data))
+	return "zh"
+}
+
+func normalizePrompt(prompt string) string {
+	return strings.TrimSpace(strings.ReplaceAll(prompt, "\r\n", "\n"))
+}
+
+func promptHash(prompt string) string {
+	sum := sha256.Sum256([]byte(normalizePrompt(prompt)))
+	return hex.EncodeToString(sum[:])
+}
+
+func DefaultPrompt(language string) string {
+	data, _ := prompts.ReadFile("prompts/" + promptLanguage(language) + ".txt")
+	return normalizePrompt(string(data))
+}
+
+func IsLegacyDefaultPrompt(language, prompt string) bool {
+	if strings.TrimSpace(prompt) == "" {
+		return false
+	}
+	return legacyDefaultPromptHashes[promptLanguage(language)][promptHash(prompt)]
+}
+
+func IsDefaultPrompt(language, prompt string) bool {
+	normalized := normalizePrompt(prompt)
+	return normalized != "" && normalized == DefaultPrompt(language)
+}
+
+// ResolvePrompt upgrades empty or unmodified legacy built-in prompts to the
+// current SP-7 default while preserving user-customized prompts verbatim.
+func ResolvePrompt(language, prompt string) string {
+	if strings.TrimSpace(prompt) == "" || IsLegacyDefaultPrompt(language, prompt) {
+		return DefaultPrompt(language)
+	}
+	return prompt
+}
+
+// StorablePrompt persists empty string for default or legacy-default prompts so
+// future built-in prompt upgrades apply automatically without another migration.
+func StorablePrompt(language, prompt string) string {
+	if strings.TrimSpace(prompt) == "" || IsDefaultPrompt(language, prompt) || IsLegacyDefaultPrompt(language, prompt) {
+		return ""
+	}
+	return prompt
 }
 
 type Example struct {

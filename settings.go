@@ -105,6 +105,8 @@ func loadSettingsAt(primary, legacy string) (Settings, error) {
 	if settings.Shortcut == "" {
 		settings.Shortcut = "Alt+S"
 	}
+	settings.EnglishPrompt = explain.ResolvePrompt("en", settings.EnglishPrompt)
+	settings.ChinesePrompt = explain.ResolvePrompt("zh", settings.ChinesePrompt)
 	return settings, nil
 }
 

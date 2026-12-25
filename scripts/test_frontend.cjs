@@ -31,6 +31,11 @@ function fixture(hasKey = false, language = 'en') {
     if (!elements.has(selector)) elements.set(selector, makeNode());
     return elements.get(selector);
   };
+  const querySelectorAll = (selector) => {
+    if (!lists.has(selector)) lists.set(selector, []);
+    return lists.get(selector);
+  };
+  const lists = new Map();
   const events = new Map();
   const backend = {settings:{endpoint:'https://api.deepseek.com',model:'deepseek-chat',temperature:.3,language:'en',theme:'system',shortcut:'Alt+S',englishPrompt:'English prompt',chinesePrompt:'Chinese prompt',autoPronounce:false},hasKey,revision:0};
   backend.settings.language = language;
@@ -41,7 +46,7 @@ function fixture(hasKey = false, language = 'en') {
     document:{
       documentElement:{dataset:{}},
       querySelector:get,
-      querySelectorAll:()=>[],
+      querySelectorAll,
       addEventListener(){},
       createElement:(tag)=>makeNode(tag),
       createTextNode:(text)=>({textContent:text}),
@@ -76,7 +81,7 @@ function fixture(hasKey = false, language = 'en') {
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/icons.js'),'utf8'),context);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../frontend/i18n.js'),'utf8'),context);
   vm.runInContext(source,context,{filename:sourcePath});
-  return {get,backend,events,calls,context,gate};
+  return {get,querySelectorAll,lists,backend,events,calls,context,gate};
 }
 async function start(value) { await vm.runInContext('initSettings()',value.context); }
 async function submit(value) { await value.get('#settings-form').onsubmit({preventDefault(){},submitter:{disabled:false}}); }
@@ -273,6 +278,66 @@ const tick = () => new Promise(setImmediate);
     assert.equal(value.get('#retry').hidden, false);
     value.get('#speak').onclick();
     assert.deepEqual(value.calls.filter(([m]) => m === 'Desktop.SpeakWord'), [['Desktop.SpeakWord', 'supercalifragilisticexpialidocious']]);
+  });
+  await check('Advanced custom System Prompt section is collapsed, supports independent EN/ZH switching and Restore default', async () => {
+    const html = fs.readFileSync(path.join(__dirname, '../frontend/index.html'), 'utf8');
+    const advMatch = html.match(/<details id="advanced-details"[^>]*>/);
+    assert.ok(advMatch, 'Missing #advanced-details disclosure element');
+    assert.ok(!/\bopen\b/.test(advMatch[0]), 'Advanced section must be collapsed by default');
+    assert.ok(html.includes('id="reset-prompt"'), 'Missing Restore default button');
+    assert.ok(html.includes('data-prompt-lang="zh"') && html.includes('data-prompt-lang="en"'), 'Missing EN/ZH prompt tabs inside Advanced');
+
+    const value = fixture(true, 'zh');
+    const makeTab = (lang) => {
+      const attrs = {};
+      const classes = new Set();
+      return {
+        dataset: { promptLang: lang },
+        onclick: null,
+        classList: { toggle(name, on) { if (on) classes.add(name); else classes.delete(name); }, contains: (name) => classes.has(name) },
+        setAttribute(k, v) { attrs[k] = v; },
+        getAttribute(k) { return attrs[k]; },
+      };
+    };
+    const zhTab = makeTab('zh');
+    const enTab = makeTab('en');
+    value.lists.set('[data-prompt-lang]', [zhTab, enTab]);
+
+    await start(value);
+    assert.equal(value.get('#prompt-input').value, 'Chinese prompt');
+    assert.equal(zhTab.getAttribute('aria-selected'), 'true');
+    assert.equal(enTab.getAttribute('aria-selected'), 'false');
+
+    // Switch to English prompt tab without changing app explanation language.
+    enTab.onclick();
+    assert.equal(value.get('#language-input').value, 'zh', 'Prompt tab must not change explanation language');
+    assert.equal(value.get('#prompt-input').value, 'English prompt');
+    assert.equal(enTab.getAttribute('aria-selected'), 'true');
+
+    // Edit English prompt, restore default on English tab, and save.
+    value.get('#prompt-input').value = 'Custom EN override';
+    value.get('#prompt-input').oninput();
+    await value.get('#reset-prompt').onclick();
+    assert.equal(value.get('#prompt-input').value, 'English default');
+    assert.equal(value.get('#save-status').textContent, '已恢复默认指令，保存后生效。');
+    await submit(value);
+    assert.equal(value.backend.settings.language, 'zh');
+    assert.equal(value.backend.settings.englishPrompt, 'English default');
+    assert.equal(value.backend.settings.chinesePrompt, 'Chinese prompt');
+
+    // Verify EN/ZH labels for Advanced and Restore default.
+    assert.equal(vm.runInContext('window.PeekturnI18n.t("advancedToggle")', value.context), '高级设置');
+    assert.equal(vm.runInContext('window.PeekturnI18n.t("reset")', value.context), '恢复默认');
+    vm.runInContext('window.PeekturnI18n.setLanguage("en")', value.context);
+    assert.equal(vm.runInContext('window.PeekturnI18n.t("advancedToggle")', value.context), 'Advanced');
+    assert.equal(vm.runInContext('window.PeekturnI18n.t("reset")', value.context), 'Restore default');
+  });
+  await check('Zero legacy Chinese brand strings remain in frontend or Go host', async () => {
+    const root = path.join(__dirname, '..');
+    for (const rel of ['frontend/i18n.js', 'frontend/index.html', 'frontend/app.js', 'main.go', 'locale.go']) {
+      const content = fs.readFileSync(path.join(root, rel), 'utf8');
+      assert.ok(!content.includes('憩页'), `${rel} must use Peekturn instead of 憩页`);
+    }
   });
   if (failures.length) process.exitCode = 1;
 })().catch(error=>{ console.error(error.message); process.exitCode=1; });
