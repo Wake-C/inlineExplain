@@ -115,6 +115,47 @@ func TestSchemaAndLanguageValidation(t *testing.T) {
 	}
 }
 
+// The context clause must spell out the words behind an abbreviation, and it must do it
+// before the general meaning instruction, or the model paraphrases the scene and drops the
+// full term. See the benchmark in the change description: PMO in “全司 PMO 智能体”.
+func TestDefaultPromptExpandsAbbreviationsInContext(t *testing.T) {
+	en := DefaultPrompt("en")
+	for _, want := range []string{
+		"context: For an abbreviation, acronym or initialism",
+		"the exact words behind the letters, not a synonym",
+		"PR is Pull Request in code, Public Relations in press",
+	} {
+		if !strings.Contains(en, want) {
+			t.Fatalf("English context clause lost %q", want)
+		}
+	}
+	if strings.Index(en, "context: For an abbreviation") > strings.Index(en, "Give only the meaning at the click.") {
+		t.Fatal("the abbreviation rule must come before the general meaning instruction")
+	}
+	zh := DefaultPrompt("zh")
+	for _, want := range []string{
+		"context 遇到缩写或首字母缩写",
+		"要用字母对应的原词而不是同义词",
+		"普通词照原样解释",
+	} {
+		if !strings.Contains(zh, want) {
+			t.Fatalf("Chinese context clause lost %q", want)
+		}
+	}
+	if strings.Index(zh, "context 遇到缩写") > strings.Index(zh, "只解释点击处在原句里的具体意思") {
+		t.Fatal("the abbreviation rule must come before the general meaning instruction")
+	}
+	// The rest of both prompts must stay as it was.
+	for _, tail := range []string{"Prefer accuracy to a short but unclear gloss.", "Use familiar literal English for BOTH fields."} {
+		if !strings.Contains(en, tail) {
+			t.Fatalf("English prompt lost %q", tail)
+		}
+	}
+	if !strings.Contains(zh, "只输出符合要求的 JSON，包含所有必填项，不加推理或其他字段。") {
+		t.Fatal("Chinese prompt lost its output instruction")
+	}
+}
+
 func TestEndpointNormalization(t *testing.T) {
 	for _, input := range []string{"https://example.com", "https://example.com/v1", "https://example.com/v1/chat/completions"} {
 		u, err := Endpoint(input)
